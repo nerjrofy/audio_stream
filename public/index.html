@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Live Music Broadcast (Host → Listeners)</title>
+  <style>
+    body { font-family: sans-serif; padding: 12px; max-width: 800px; }
+    #musicList audio { display:block; margin:8px 0; }
+    #listeners audio { display:block; margin:8px 0; }
+  </style>
+</head>
+<body>
+  <h1>Live Music Broadcast</h1>
+
+  <section>
+    <h3>Upload bài nhạc (MP3 / WAV / OGG)</h3>
+    <input type="file" id="fileInput" accept=".mp3,.wav,.ogg">
+    <button id="btnUpload">Upload</button>
+    <div id="uploadResult"></div>
+  </section>
+
+  <section>
+    <h3>Danh sách nhạc trên server</h3>
+    <select id="musicSelect" style="width:100%"></select>
+    <div>
+      <button id="btnPlay">Play (broadcast)</button>
+      <button id="btnStop" disabled>Stop</button>
+    </div>
+    <audio id="hostAudio" controls style="width:100%; margin-top:10px;"></audio>
+  </section>
+
+  <section>
+    <h3>Phát âm thanh trực tiếp từ Mic / Jack 3.5</h3>
+    <button id="btnMic">🎤 Phát từ mic</button>
+    <audio id="micPreview" controls autoplay style="width:100%; margin-top:10px;"></audio>
+  </section>
+
+  <section>
+    <h3>Listeners (audio elements sẽ xuất hiện ở đây)</h3>
+    <div id="listeners"></div>
+  </section>
+
+  <script src="client.js"></script>
+  <script>
+    document.getElementById('btnMic').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        document.getElementById('micPreview').srcObject = stream;
+
+        // 🔹 Nếu bạn muốn gửi lên server giống file nhạc,
+        // thì cần viết thêm hàm trong client.js để gửi stream qua WebRTC
+        if (typeof startMicBroadcast === 'function') {
+          startMicBroadcast(stream);
+        } else {
+          console.warn('Hàm startMicBroadcast chưa được định nghĩa trong client.js');
+        }
+      } catch (err) {
+        alert('Không thể truy cập mic: ' + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
